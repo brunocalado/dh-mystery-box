@@ -1,4 +1,4 @@
-import { MODULE_ID, NICE_SHEETS_ID } from "./constants.js";
+import { MODULE_ID, NICE_SHEETS_ID, UNIDENTIFIED_ID } from "./constants.js";
 
 /**
  * Logs a debug message if debugLogs setting is enabled.
@@ -48,26 +48,32 @@ Handlebars.registerHelper("raffleProbability", function(itemChance, items, raffl
 });
 
 /**
- * Returns the name/img that should be shown for `item`, deferring to the
- * dh-unidentified module's mask when it is active and the item is unidentified.
- * A no-op (returns the real values) when dh-unidentified is absent, the item
- * is identified, or `revealReal` is set — so boxes behave exactly as before
- * wherever the audience is trusted with the truth (e.g. the GM).
+ * Whether the Unidentified module hides this item. That module refuses any change a player makes
+ * to such an item, and any use of it.
+ * @param {object} item - Plain item data or an Item document; only `.flags` is read.
+ * @returns {boolean}
+ */
+export function isMasked(item) {
+  const unidentified = game.modules.get(UNIDENTIFIED_ID);
+  return !!unidentified?.active && unidentified.api.isUnidentified(item);
+}
+
+/**
+ * Returns the name/img that should be shown for `item`: Unidentified's mask when it hides the
+ * item, the real values otherwise.
  * @param {object} item - Plain item data or an Item document; only `.name`,
  *   `.img` and `.flags` are read.
  * @param {{revealReal?: boolean}} [options] - Pass `revealReal: true` for an
- *   audience that should always see the real identity (mirrors dh-unidentified's
+ *   audience that should always see the real identity (mirrors Unidentified's
  *   own "GM always sees the truth" rule).
  * @returns {{name: string, img: string}}
  */
 export function getDisplayIdentity(item, { revealReal = false } = {}) {
-  if (revealReal) return { name: item.name, img: item.img };
-  const api = game.modules.get("dh-unidentified")?.active
-    ? game.modules.get("dh-unidentified").api
-    : null;
-  if (!api) return { name: item.name, img: item.img };
+  if (revealReal || !isMasked(item)) return { name: item.name, img: item.img };
+  const { api } = game.modules.get(UNIDENTIFIED_ID);
   return { name: api.getDisplayName(item), img: api.getDisplayImg(item) };
 }
+
 /**
  * Whether the actor is shown with the Daggerheart: Nice Sheets character sheet. Reads the
  * resolved sheet's classes rather than its class name, which a build step could rename.

@@ -8,44 +8,9 @@
 
 import { MysteryBoxReveal } from "./mb-reveal.js";
 import { MysteryBoxConfetti } from "./mb-confetti.js";
-import { debugLog, getDisplayIdentity, usesNiceSheets } from "./mb-helpers.js";
+import { loadPool, rollRewards, deliver } from "./mb-opening.js";
+import { getDisplayIdentity, isMasked, usesNiceSheets } from "./mb-helpers.js";
 import { MODULE_ID } from "./constants.js";
-
-/**
- * Selects N unique items from a weighted pool using a seeded RNG.
- * Each selected item is removed from the pool so no duplicates occur within one draw.
- * @param {Array<{uuid: string, name: string, weight: number, img: string}>} items - Pool of candidates.
- * @param {number} count - How many items to draw.
- * @param {MersenneTwister} rng - Seeded MersenneTwister instance for deterministic randomness.
- * @returns {Array<{uuid: string, name: string, img: string}>} The selected items.
- */
-function weightedRandomSelection(items, count, rng) {
-  const pool = items.map(i => ({ ...i }));
-  const selected = [];
-  const draws = Math.min(count, pool.length);
-
-  for (let i = 0; i < draws; i++) {
-    const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
-    if (totalWeight <= 0) break;
-
-    const randomValue = rng.random() * totalWeight;
-    let cumulative = 0;
-    let chosenIndex = 0;
-
-    for (let j = 0; j < pool.length; j++) {
-      cumulative += pool[j].weight;
-      if (randomValue < cumulative) {
-        chosenIndex = j;
-        break;
-      }
-    }
-
-    selected.push(pool[chosenIndex]);
-    pool.splice(chosenIndex, 1);
-  }
-
-  return selected;
-}
 
 /**
  * Player-facing UI for selecting and opening Mystery Boxes.
@@ -56,6 +21,9 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
   foundry.applications.api.ApplicationV2
 ) {
   static BASE_APPLICATION = MysteryBoxOpener;
+
+  /** Rolling is async: without this, a second click would roll the same box again. */
+  #opening = false;
 
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(super.DEFAULT_OPTIONS, {
     id: "dh-mb-opener",
@@ -101,6 +69,8 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
       if (!flagBoxId || !boxes[flagBoxId]) continue;
       // Skip items with no remaining quantity — they should have been deleted on last use.
       if ((item.system.quantity ?? 1) <= 0) continue;
+      // Unidentified lets no player use an item it hides, and listing the box would name it.
+      if (!game.user.isGM && isMasked(item)) continue;
       const boxConfig = boxes[flagBoxId];
       available.push({
         actorItemId: item.id,
@@ -147,8 +117,7 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
   }
 
   /**
-   * Handle the "Open" action: consume the box item, roll chances, and grant items to the actor.
-   * Quantity is decremented explicitly here; if it reaches zero the item is deleted from the actor.
+   * Handle the "Open" action: find the box, its configuration and who receives the items.
    * @param {PointerEvent} event - The triggering click event.
    * @param {HTMLElement} target - The action button with data-box-id and data-actor-item-id.
    */
@@ -188,108 +157,51 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
       ui.notifications.warn("Party actor not found. Opening normally.");
     }
 
-    const currentQty = actorItem.system.quantity ?? 1;
+    if (this.#opening) return;
+    this.#opening = true;
     try {
-      if (currentQty <= 1) {
-        await actorItem.delete();
-      } else {
-        await actorItem.update({ "system.quantity": currentQty - 1 });
-      }
-    } catch (err) {
-      ui.notifications.error("Failed to consume the Mystery Box.");
-      console.error(err);
+      await this.#openBox(actorItem, boxConfig, partyActor);
+    } finally {
+      this.#opening = false;
+    }
+  }
+
+  /**
+   * Check, roll, then consume the box and grant its items. Nothing is written until everything that
+   * can refuse the rewards has been asked, so a box is never spent without giving them. The dice come
+   * first, or the items would show on an open sheet before they land. The effect comes last: a page
+   * reload during its video would otherwise lose the rewards or roll them again.
+   * @param {Item} box - The box item on the opener's actor.
+   * @param {object} boxConfig - The box's configuration.
+   * @param {Actor|null} partyActor - The party actor in party mode, else null.
+   */
+  async #openBox(box, boxConfig, partyActor) {
+    const { actor } = box;
+    const targetActor = partyActor ?? actor;
+
+    if (!targetActor.isOwner) {
+      ui.notifications.warn(`You need to own ${targetActor.name} to send loot to it.`);
       return;
     }
 
-    const boxMode = boxConfig.mode ?? "percentage";
-    const resolvedItems = [];
-
-    if (boxMode === "raffle") {
-      // Raffle mode: roll 1d100 as a visible seed, then use weighted random selection
-      const roll = new Roll("1d100");
-      await roll.evaluate();
-
-      if (game.modules.get("dice-so-nice")?.active && game.dice3d) {
-        await game.dice3d.showForRoll(roll, game.user, true);
-      }
-
-      // Seed MersenneTwister with the roll result and current timestamp for maximum entropy
-      const now = Date.now();
-      const rng = new foundry.dice.MersenneTwister();
-      rng.seedArray([
-        roll.total,
-        now & 0xFFFFFFFF,
-        Math.floor(now / 0x100000000)
-      ]);
-
-      // Build weighted pool from valid items only
-      const pool = [];
-      for (const entry of boxConfig.items) {
-        const item = await fromUuid(entry.uuid);
-        if (!item) {
-          console.warn(`[${MODULE_ID}] Item UUID "${entry.uuid}" no longer exists. Skipping.`);
-          continue;
-        }
-        pool.push({ uuid: entry.uuid, name: item.name, img: item.img, weight: entry.chance, itemObj: item.toObject() });
-      }
-
-      const minDraw = boxConfig.raffleCount ?? 1;
-      const maxDraw = boxConfig.raffleMaximum ?? minDraw;
-      const randomDraw = Math.floor(rng.random() * (maxDraw - minDraw + 1)) + minDraw;
-      const drawCount = Math.min(randomDraw, pool.length);
-
-      debugLog("group", `[Mystery Box] 🎲 Raffle Draw: "${boxConfig.name}"`);
-      debugLog("log", `Seed (1d100): ${roll.total}`);
-      debugLog("log", `Pool Size: ${pool.length}`);
-      debugLog("log", `Draw Target: ${randomDraw} (Min: ${minDraw}, Max: ${maxDraw}) -> Actual: ${drawCount}`);
-      debugLog("table", pool.map(p => ({ Name: p.name, Weight: p.weight })));
-      if (drawCount < randomDraw) {
-        debugLog("warn", `Draw count clamped from ${randomDraw} to ${pool.length} (pool size)`);
-      }
-
-      const selected = weightedRandomSelection(pool, drawCount, rng);
-      for (const pick of selected) {
-        const matched = pool.find(p => p.uuid === pick.uuid);
-        if (matched) resolvedItems.push(matched.itemObj);
-      }
-
-      debugLog("log", `Results (${resolvedItems.length}):`);
-      resolvedItems.forEach(i => debugLog("log", `  🎉 ${i.name}`));
-      debugLog("groupEnd");
-    } else {
-      // Percentage mode: each item rolls independently against its chance percentage
-      for (const entry of boxConfig.items) {
-        const item = await fromUuid(entry.uuid);
-        if (!item) {
-          console.warn(`[${MODULE_ID}] Item UUID "${entry.uuid}" no longer exists. Skipping.`);
-          continue;
-        }
-
-        // Skip the roll entirely for guaranteed items — a 100% chance needs no RNG.
-        if (entry.chance >= 100) {
-          debugLog("log", `[Mystery Box] MODE: PERCENTAGE | Item: "${item.name}" | Chance: 100% | Result: ADDED (guaranteed)`);
-          resolvedItems.push(item.toObject());
-          continue;
-        }
-
-        const r = new Roll("1d100");
-        await r.evaluate();
-
-        if (game.modules.get("dice-so-nice")?.active && game.dice3d) {
-          await game.dice3d.showForRoll(r, game.user, true);
-        }
-
-        const success = r.total <= entry.chance;
-
-        debugLog("log", `[Mystery Box] MODE: PERCENTAGE | Item: "${item.name}" | Chance: ${entry.chance}% | Rolled: ${r.total} | Result: ${success ? "ADDED" : "SKIPPED"}`);
-
-        if (success) {
-          resolvedItems.push(item.toObject());
-        }
-      }
+    const pool = await loadPool(boxConfig);
+    if (boxConfig.items.length && !pool.length) {
+      ui.notifications.warn(`None of the items in "${boxConfig.name}" exist any more. Ask your GM to fix the box.`);
+      return;
     }
 
-    if (resolvedItems.length === 0) {
+    const refused = pool.find(({ item }) => !targetActor.system.isItemValid(item));
+    if (refused) {
+      const type = game.i18n.localize(`TYPES.Item.${refused.item.type}`);
+      ui.notifications.warn(`This box can give a ${type}, which ${targetActor.name} can't hold. It was not opened.`);
+      return;
+    }
+
+    const rewards = await rollRewards(boxConfig, pool);
+    const received = await deliver(box, targetActor, rewards);
+    if (!received) return;
+
+    if (received.length === 0) {
       const emptySoundPath = game.settings.get(MODULE_ID, "emptySound");
       if (emptySoundPath) {
         foundry.audio.AudioHelper.play({ src: emptySoundPath, volume: 0.8, loop: false }, false);
@@ -310,17 +222,14 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
       </div>`;
 
       const chatData = {
-        user: game.user.id,
         speaker: ChatMessage.getSpeaker({ actor }),
         content: content,
         style: CONST.CHAT_MESSAGE_STYLES.OTHER
       };
 
-      if (sendToParty && partyActor) {
-        // Party mode: always public
-      } else {
-        const chatMode = game.settings.get(MODULE_ID, "chatMessageMode");
-        if (chatMode === "gm") chatData.whisper = ChatMessage.getWhisperRecipients("GM");
+      // Party mode is always public regardless of the chatMessageMode setting.
+      if (!partyActor && game.settings.get(MODULE_ID, "chatMessageMode") === "gm") {
+        chatData.whisper = ChatMessage.getWhisperRecipients("GM");
       }
       await ChatMessage.create(chatData);
 
@@ -329,67 +238,36 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
     }
 
     const openingStyle = boxConfig.openingStyle ?? "video";
+    if (openingStyle === "video") {
+      await MysteryBoxOpener._playOpeningVideo(boxConfig.rarity);
+    } else if (openingStyle === "confetti") {
+      MysteryBoxOpener._playOpeningSound(boxConfig.rarity);
+      new MysteryBoxConfetti().play({ intensity: 4, duration: 5000 });
+    } else if (openingStyle === "sound") {
+      MysteryBoxOpener._playOpeningSound(boxConfig.rarity);
+    }
 
-    if (sendToParty && partyActor) {
-      // Party mode: play effect locally, then broadcast to all other clients via socket
-      if (openingStyle === "video") {
-        await MysteryBoxOpener._playOpeningVideo(boxConfig.rarity);
-      } else if (openingStyle === "confetti") {
-        MysteryBoxOpener._playOpeningSound(boxConfig.rarity);
-        new MysteryBoxConfetti().play({ intensity: 4, duration: 5000 });
-      } else if (openingStyle === "sound") {
-        MysteryBoxOpener._playOpeningSound(boxConfig.rarity);
-      }
-
+    if (partyActor) {
       game.socket.emit("module.dh-mystery-box", {
         type: "playEffect",
-        openingStyle: boxConfig.openingStyle ?? "video",
+        openingStyle,
         rarity: boxConfig.rarity ?? "common",
         senderId: game.user.id
       });
-    } else {
-      // Original single-user behavior
-      if (openingStyle === "video") {
-        await MysteryBoxOpener._playOpeningVideo(boxConfig.rarity);
-      } else if (openingStyle === "confetti") {
-        MysteryBoxOpener._playOpeningSound(boxConfig.rarity);
-        new MysteryBoxConfetti().play({ intensity: 4, duration: 5000 });
-      } else if (openingStyle === "sound") {
-        MysteryBoxOpener._playOpeningSound(boxConfig.rarity);
-      }
     }
 
-    // Route items to party actor when party mode is active, otherwise to the player's own actor
-    const targetActor = (sendToParty && partyActor) ? partyActor : actor;
+    // Never leak the real name or icon of an item Unidentified hides, in the chat card or in the
+    // reveal window. Both follow the opener's own role. The whisper target does not matter: even a
+    // GM-only whisper stays masked when a player opened the box, so the item is a surprise for the
+    // GM's log too, consistent with what the opener sees.
+    const rows = received.map(item => ({ item, ...getDisplayIdentity(item, { revealReal: game.user.isGM }) }));
 
-    try {
-      await targetActor.createEmbeddedDocuments("Item", resolvedItems);
-    } catch (err) {
-      ui.notifications.error("Failed to add items to the target actor.");
-      console.error(err);
-      return;
-    }
-
-    // Construct and send chat message
     const titleColor = "#C9A060";
-    const partyFooter = (sendToParty && partyActor)
+    const partyFooter = partyActor
       ? `<div style="margin-top: 8px; padding: 4px 8px; background: rgba(42, 106, 58, 0.3); border-radius: 4px; border-left: 3px solid #4caf50; color: #88cc88; font-size: 0.85em;">
            <i class="fas fa-users"></i> Items sent to <strong>${partyActor.name}</strong>
          </div>`
       : "";
-
-    // Party mode is always public regardless of the chatMessageMode setting.
-    const chatMode = (sendToParty && partyActor) ? "public" : game.settings.get(MODULE_ID, "chatMessageMode");
-
-    // dh-unidentified integration: never leak a mystified item's true name/img,
-    // in the chat card or the reveal popup. Both follow the opener's own role —
-    // real identity only if the person opening the box is themselves a GM.
-    // Whisper target does NOT affect this: even a GM-only whisper must stay
-    // masked when a player opened the box, so the item is a surprise for the
-    // GM's log too, consistent with what the opener sees in the reveal popup.
-    const displayItems = resolvedItems.map(item =>
-      getDisplayIdentity(item, { revealReal: game.user.isGM })
-    );
 
     const content = `
     <div class="chat-card" style="border: 2px solid ${titleColor}; border-radius: 8px; overflow: hidden;">
@@ -399,31 +277,32 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
             </h3>
         </header>
         <div class="card-content" style="background: #222; padding: 20px; min-height: 80px; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 10px;">
-            ${displayItems.map(display => `
+            ${rows.map(row => `
             <div style="display: flex; align-items: center; gap: 10px; background: rgba(0, 0, 0, 0.3); padding: 6px; border-radius: 4px;">
-                <img src="${display.img}" style="width: 32px; height: 32px; border: 1px solid #555; border-radius: 4px; object-fit: cover; flex-shrink: 0;">
-                <div style="color: #ffffff; font-size: 1.1em; text-shadow: 1px 1px 2px #000;">${display.name}</div>
+                <img src="${row.img}" style="width: 32px; height: 32px; border: 1px solid #555; border-radius: 4px; object-fit: cover; flex-shrink: 0;">
+                <div style="color: #ffffff; font-size: 1.1em; text-shadow: 1px 1px 2px #000;">${row.name}</div>
             </div>`).join("")}
             ${partyFooter}
         </div>
     </div>`;
 
     const chatData = {
-      user: game.user.id,
       speaker: ChatMessage.getSpeaker({ actor }),
       content: content,
       style: CONST.CHAT_MESSAGE_STYLES.OTHER
     };
 
-    if (chatMode === "gm") chatData.whisper = ChatMessage.getWhisperRecipients("GM");
+    if (!partyActor && game.settings.get(MODULE_ID, "chatMessageMode") === "gm") {
+      chatData.whisper = ChatMessage.getWhisperRecipients("GM");
+    }
 
     await ChatMessage.create(chatData);
 
     this.close();
-    new MysteryBoxReveal(resolvedItems, displayItems, targetActor, {
+    new MysteryBoxReveal(rows, {
       boxName: boxConfig.name,
       rarity: boxConfig.rarity ?? "common",
-      sentTo: (sendToParty && partyActor) ? partyActor.name : null
+      sentTo: partyActor?.name ?? null
     }).render(true);
   }
 

@@ -104,6 +104,8 @@ Under **Game Settings**, **Party Actor** lets you pick a shared actor for the gr
 
 All players must be **Owner** of that actor, or they cannot add items to it.
 
+A party can't hold features. A box that can give one has to be opened with the switch off.
+
 ## Settings
 
 - **Chat Message Visibility** decides who sees the message when a box is opened: everyone, or only the GM as a whisper (the default).
@@ -137,7 +139,7 @@ MysteryBox.Manager();
 
 - System: Daggerheart.
 - Dice So Nice! (optional): shows 3D dice for the box's opening rolls.
-- Unidentified (optional): items that Unidentified has masked keep their masked name and icon when they come out of a Mystery Box, in the reveal window and in the chat message. The player only sees the real item after identifying it through Unidentified. GMs always see the real item, as everywhere else in Unidentified.
+- Unidentified (optional): items that Unidentified has masked keep their masked name and icon when they come out of a Mystery Box, in the reveal window and in the chat message. The player only sees the real item after identifying it through Unidentified. GMs always see the real item, as everywhere else in Unidentified. A player can't open a box that is itself masked.
 - Nice Sheets (optional): on a character using that sheet, each box gets a ring and a tag in its rarity color, and the Open and reveal windows switch to the sheet's gold-on-dark style.
 
 ## Installation

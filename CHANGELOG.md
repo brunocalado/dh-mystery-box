@@ -1,3 +1,12 @@
+# Unreleased
+
+- [Fixed] A box is no longer lost when the party can't hold one of its items. It stays closed and says why.
+- [Fixed] The chat message and "You received" list only what really arrived.
+- [Fixed] Items from a box remember the compendium they came from, so the system's Refresh from compendium works on them.
+- [Changed] Loot and consumables from a box stack with the same item already in the inventory.
+- [Fixed] With Unidentified, a player can no longer open a masked box, which could give its items without being used up.
+- [Fixed] Viewing an item in "You received" could add a stray copy to the world.
+
 # 0.3.0
 
 - [Fixed] Mystery Box windows no longer show a band of the core theme around their content, and the Default Assets, Box Configuration and Import windows are readable when the interface uses the light theme. The windows are always dark.
