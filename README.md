@@ -150,7 +150,7 @@ Install it from the Foundry VTT module browser, or use this manifest link:
 https://github.com/brunocalado/dh-mystery-box/releases/latest/download/module.json
 ```
 
-It needs Foundry VTT v14 and the Daggerheart system 2.2.6 or later.
+It needs Foundry VTT v14 and the Daggerheart system 2.14.1 or later.
 
 ## ⚖️ Credits & License
 
