@@ -96,6 +96,13 @@ Hooks.once("init", () => {
     default: "percentage"
   });
 
+  game.settings.register(MODULE_ID, "boxesCategorized", {
+    scope: "world",
+    config: false,
+    type: Boolean,
+    default: false
+  });
+
   // The key is stored on items, so it is the module id and never changes.
   CONFIG.DH.ITEM.itemCategories[MODULE_ID] = { label: "Mystery Box", sheetGroup: "Mystery Boxes" };
 
@@ -267,10 +274,31 @@ Hooks.on("createItem", item => {
 });
 
 /**
+ * Put the boxes made before the category existed in it: the world's items and every actor's.
+ * Runs once per world, on one GM client. A GM who clears a box's category afterwards keeps it cleared.
+ */
+async function categorizeExistingBoxes() {
+  if (!game.user.isActiveGM || game.settings.get(MODULE_ID, "boxesCategorized")) return;
+
+  const operations = [];
+  for (const [parent, items] of [[null, game.items], ...game.actors.map(actor => [actor, actor.items])]) {
+    const updates = items
+      .filter(i => i.type === "loot" && i.getFlag(MODULE_ID, "boxId") && !i.system.category)
+      .map(i => ({ _id: i.id, "system.category": MODULE_ID }));
+    if (updates.length) operations.push({ action: "update", documentName: "Item", parent, updates });
+  }
+
+  if (operations.length) await foundry.documents.modifyBatch(operations);
+  // Last, so a client that closes half way finishes on the next load.
+  await game.settings.set(MODULE_ID, "boxesCategorized", true);
+}
+
+/**
  * Expose the global MysteryBox API once the game is ready.
  * Triggered by the Foundry `ready` hook.
  */
 Hooks.once("ready", () => {
+  categorizeExistingBoxes();
 
   // Party-mode effects from another client; a message never comes back to the client that sent it.
   game.socket.on(SOCKET_EVENT, payload => {
