@@ -1,6 +1,7 @@
 # Unreleased
 
 - [Breaking][Changed] Needs the Daggerheart system 2.14.1 or later.
+- [Changed] The import window lists a compendium's items right away instead of loading every item first.
 - [Fixed] A box is no longer lost when the party can't hold one of its items. It stays closed and says why.
 - [Fixed] The chat message and "You received" list only what really arrived.
 - [Fixed] Items from a box remember the compendium they came from, so the system's Refresh from compendium works on them.

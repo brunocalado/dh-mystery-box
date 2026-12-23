@@ -75,7 +75,7 @@ export class MysteryBoxImportDialog extends foundry.applications.api.HandlebarsA
     const results = [];
     for (const pack of game.packs) {
       if (pack.metadata.type !== "Item") continue;
-      const index = await pack.getIndex({ fields: ["type"] });
+      const index = await pack.getIndex();
       const hasValid = index.some(entry => BOX_ITEM_TYPES.has(entry.type));
       if (hasValid) {
         const pkg = pack.metadata.packageName;
@@ -100,17 +100,10 @@ export class MysteryBoxImportDialog extends foundry.applications.api.HandlebarsA
    * @returns {Promise<Array<{uuid: string, name: string, img: string, type: string}>>} Valid items.
    */
   async _loadCompendiumItems(compendiumId) {
-    const pack = game.packs.get(compendiumId);
-    if (!pack) return [];
-    const documents = await pack.getDocuments();
-    return documents
-      .filter(item => BOX_ITEM_TYPES.has(item.type))
-      .map(item => ({
-        uuid: item.uuid,
-        name: item.name,
-        img: item.img,
-        type: item.type
-      }));
+    const index = await game.packs.get(compendiumId)?.getIndex();
+    return (index ?? [])
+      .filter(entry => BOX_ITEM_TYPES.has(entry.type))
+      .map(({ uuid, name, img, type }) => ({ uuid, name, img, type }));
   }
 
   /**
