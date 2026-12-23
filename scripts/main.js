@@ -4,7 +4,7 @@ import { MysteryBoxEditor } from "./mb-editor.js";
 import { MysteryBoxSettingsApp } from "./mb-settings.js";
 import { MysteryBoxPartyActorMenu } from "./mb-party-actor-menu.js";
 import { debugLog } from "./mb-helpers.js";
-import { MODULE_ID } from "./constants.js";
+import { MODULE_ID, RARITIES, SOCKET_EVENT } from "./constants.js";
 
 /**
  * Register module settings and preload Handlebars templates.
@@ -283,22 +283,11 @@ Hooks.on("createEmbeddedDocuments", async (parent, documents, options, userId) =
  */
 Hooks.once("ready", () => {
 
-  // Broadcast listener for party-mode effects (confetti, video, sound) from other clients
-  game.socket.on("module.dh-mystery-box", async (payload) => {
-    if (payload.type === "playEffect") {
-      const { openingStyle, rarity, senderId } = payload;
-      // The sender already played the effect locally; skip re-play on their client
-      if (game.user.id === senderId) return;
-      if (openingStyle === "confetti") {
-        const { MysteryBoxConfetti } = await import("./mb-confetti.js");
-        MysteryBoxOpener._playOpeningSound(rarity);
-        new MysteryBoxConfetti().play({ intensity: 4, duration: 5000 });
-      } else if (openingStyle === "sound") {
-        MysteryBoxOpener._playOpeningSound(rarity);
-      } else if (openingStyle === "video") {
-        await MysteryBoxOpener._playOpeningVideo(rarity);
-      }
-    }
+  // Party-mode effects from another client; a message never comes back to the client that sent it.
+  game.socket.on(SOCKET_EVENT, payload => {
+    // The rarity becomes part of a setting key, and reading an unknown setting throws.
+    if (payload?.type !== "playEffect" || !RARITIES.includes(payload.rarity)) return;
+    MysteryBoxOpener.playEffect(payload);
   });
 
   globalThis.MysteryBox = {

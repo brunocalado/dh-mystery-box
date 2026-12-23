@@ -7,6 +7,7 @@
 - [Fixed] With Unidentified, a player can no longer open a masked box, which could give its items without being used up.
 - [Fixed] Viewing an item in "You received" could add a stray copy to the world.
 - [Fixed] Box and item names with HTML characters show as written in the chat message.
+- [Fixed] On a party opening, every player sees the video at the same time as the player who opened the box.
 
 # 0.3.0
 

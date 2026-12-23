@@ -10,7 +10,7 @@ import { MysteryBoxReveal } from "./mb-reveal.js";
 import { MysteryBoxConfetti } from "./mb-confetti.js";
 import { loadPool, rollRewards, deliver } from "./mb-opening.js";
 import { getDisplayIdentity, isMasked, usesNiceSheets } from "./mb-helpers.js";
-import { MODULE_ID } from "./constants.js";
+import { MODULE_ID, SOCKET_EVENT } from "./constants.js";
 
 /**
  * Post the chat card of an opening.
@@ -195,6 +195,7 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
     const { actor } = box;
     const targetActor = partyActor ?? actor;
     const sentTo = partyActor?.name ?? null;
+    const rarity = boxConfig.rarity ?? "common";
 
     if (!targetActor.isOwner) {
       ui.notifications.warn(`You need to own ${targetActor.name} to send loot to it.`);
@@ -229,24 +230,10 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
       return;
     }
 
-    const openingStyle = boxConfig.openingStyle ?? "video";
-    if (openingStyle === "video") {
-      await MysteryBoxOpener._playOpeningVideo(boxConfig.rarity);
-    } else if (openingStyle === "confetti") {
-      MysteryBoxOpener._playOpeningSound(boxConfig.rarity);
-      new MysteryBoxConfetti().play({ intensity: 4, duration: 5000 });
-    } else if (openingStyle === "sound") {
-      MysteryBoxOpener._playOpeningSound(boxConfig.rarity);
-    }
-
-    if (partyActor) {
-      game.socket.emit("module.dh-mystery-box", {
-        type: "playEffect",
-        openingStyle,
-        rarity: boxConfig.rarity ?? "common",
-        senderId: game.user.id
-      });
-    }
+    const effect = { openingStyle: boxConfig.openingStyle ?? "video", rarity };
+    // Before our own effect: awaiting our video first would start everyone else's after it ended.
+    if (partyActor) game.socket.emit(SOCKET_EVENT, { type: "playEffect", ...effect });
+    await MysteryBoxOpener.playEffect(effect);
 
     // Never leak the real name or icon of an item Unidentified hides, in the chat card or in the
     // reveal window. Both follow the opener's own role. The whisper target does not matter: even a
@@ -259,9 +246,22 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
     this.close();
     new MysteryBoxReveal(rows, {
       boxName: boxConfig.name,
-      rarity: boxConfig.rarity ?? "common",
+      rarity,
       sentTo
     }).render(true);
+  }
+
+  /**
+   * Play a box's opening effect on this client. Resolves when a video ends; sound and confetti
+   * don't hold the opening.
+   * @param {object} effect
+   * @param {"video"|"confetti"|"sound"|"none"} effect.openingStyle
+   * @param {string} effect.rarity - Picks the video or sound configured for that tier.
+   */
+  static async playEffect({ openingStyle, rarity }) {
+    if (openingStyle === "video") return MysteryBoxOpener._playOpeningVideo(rarity);
+    if (openingStyle === "confetti") new MysteryBoxConfetti().play({ intensity: 4, duration: 5000 });
+    if (["confetti", "sound"].includes(openingStyle)) MysteryBoxOpener._playOpeningSound(rarity);
   }
 
   /**
