@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-simple-box-blue.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Rare (Magical Weapon)</strong></p><p><strong>1 of the items below can be drawn:</strong></p><ul><li>Advanced Scepter</li><li>Advanced Greatstaff</li><li>Widogast Pendant</li><li>Advanced Hallowed Axe</li><li>Firestaff</li><li>Runes of Ruination</li><li>Advanced Glowing Rings</li><li>Advanced Hand Runes</li><li>Advanced Shortstaff</li><li>Ilmari's Rifle</li><li>Advanced Dualstaff</li><li>Mage Orb</li><li>Axe of Fortunis</li><li>Gilded Bow</li><li>Advanced Arcane Gauntlets</li><li>Advanced Wand</li><li>Blessed Anlace</li><li>Advanced Returning Blade</li></ul>",
     "quantity": 1,

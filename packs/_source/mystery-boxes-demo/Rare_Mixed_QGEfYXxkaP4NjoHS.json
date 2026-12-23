@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-simple-box-blue.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Rare (Mixed: Loot and Consumable)</strong></p><p><strong>1 of the items below can be drawn:</strong></p><ul><li>Paragon’s Chain</li><li>Elusive Amulet</li><li>Hopekeeper Locket</li><li>Infinite Bag</li><li>Stride Relic</li><li>Bolster Relic</li><li>Control Relic</li><li>Attune Relic</li><li>Charm Relic</li><li>Enlighten Relic</li><li>Honing Relic</li><li>Flickerfly Pendant</li><li>Hopehold Flare</li><li>Major Arcane Shard</li><li>Featherbone</li><li>Circle of the Void</li><li>Sun Tree Sap</li><li>Dripfang Poison</li><li>Major Health Potion</li><li>Major Stamina Potion</li><li>Ogre Musk</li><li>Wingsprout</li><li>Jar of Lost Voices</li><li>Dragonbloom Tea</li></ul>",
     "quantity": 1,

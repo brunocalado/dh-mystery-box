@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-simple-box-gold-brown.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Legendary (Weapon)</strong></p><p><strong>1 of the items below can be drawn:</strong></p><ul><li>Legendary Longsword</li><li>Legendary Halberd</li><li>Legendary Crossbow</li><li>Legendary Quarterstaff</li><li>Swinging Ropeblade</li><li>Legendary Battleaxe</li><li>Legendary Spear</li><li>Legendary Rapier</li><li>Ricochet Axes</li><li>Curved Dagger</li><li>Legendary Dagger</li><li>Hand Cannon</li><li>Sledge Axe</li><li>Legendary Cutlass</li><li>Legendary Mace</li><li>Legendary Heavy-Frame Wheelchair</li><li>Legendary Longbow</li><li>Legendary Warhammer</li><li>Legendary Light-Frame Wheelchair</li><li>Impact Gauntlet</li><li>Extended Polearm</li><li>Legendary Arcane-Frame Wheelchair</li><li>Aantari Bow</li><li>Legendary Shortbow</li><li>Dual-Ended Sword</li><li>Legendary Broadsword</li><li>Legendary Greatsword</li></ul>",
     "quantity": 1,

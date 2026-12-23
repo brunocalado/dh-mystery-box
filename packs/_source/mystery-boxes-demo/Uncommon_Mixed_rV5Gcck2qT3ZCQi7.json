@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-reinforced-steel-green.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Uncommon (Mixed: Loot and Consumable)</strong></p><p><strong>1 of the items below can be drawn:</strong></p><ul><li>Bloodstone</li><li>Greatstone</li><li>Glider</li><li>Ring of Silence</li><li>Calming Pendant</li><li>Dual Flask</li><li>Bag of Ficklesand</li><li>Ring of Resistance</li><li>Phoenix Feather</li><li>Box of Many Goods</li><li>Airblade Charm</li><li>Portal Seed</li><li>Major Stride Potion</li><li>Major Bolster Potion</li><li>Major Control Potion</li><li>Major Attune Potion</li><li>Major Charm Potion</li><li>Major Enlighten Potion</li><li>Blood of the Yorgi</li><li>Homet’s Secret Potion</li><li>Redthorn Saliva</li><li>Channelstone</li><li>Mythic Dust</li><li>Acidpaste</li></ul>",
     "quantity": 1,

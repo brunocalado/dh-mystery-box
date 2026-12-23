@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-reinforced-steel-green.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Uncommon (Loot)</strong></p><p><strong>2 of the items below are drawn:</strong></p><ul><li>Bloodstone</li><li>Greatstone</li><li>Glider</li><li>Ring of Silence</li><li>Calming Pendant</li><li>Dual Flask</li><li>Bag of Ficklesand</li><li>Ring of Resistance</li><li>Phoenix Feather</li><li>Box of Many Goods</li><li>Airblade Charm</li><li>Portal Seed</li></ul>",
     "quantity": 1,

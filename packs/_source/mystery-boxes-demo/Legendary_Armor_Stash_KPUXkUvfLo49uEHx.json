@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-simple-box-gold-brown.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Legendary (Armor)</strong></p><p><strong>1 of the items below can be drawn:</strong></p><ul><li>Full Fortified Armor</li><li>Savior Chainmail</li><li>Legendary Chainmail Armor</li><li>Veritas Opal Armor</li><li>Legendary Full Plate Armor</li><li>Legendary Leather Armor</li><li>Emberwoven Armor</li><li>Legendary Gambeson Armor</li><li>Dunamis Silkchain</li><li>Channeling Armor</li></ul>",
     "quantity": 1,

@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-simple-box-gold-brown.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Legendary (Loot)</strong></p><p><strong>1 of the items below can be drawn:</strong></p><ul><li>Lakestrider Boots</li><li>Clay Companion</li><li>Mythic Dust Recipe</li><li>Shard of Memory</li><li>Gem of Alacrity</li><li>Gem of Might</li><li>Gem of Precision</li><li>Gem of Insight</li><li>Gem of Audacity</li><li>Gem of Sagacity</li><li>Ring of Unbreakable Resolve</li><li>Belt of Unity</li></ul>",
     "quantity": 1,

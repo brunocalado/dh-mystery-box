@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-reinforced-steel-green.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Uncommon (Magical Weapon)</strong></p><p><strong>1 of the items below can be drawn:</strong></p><ul><li>Yutari Bloodbow</li><li>Hammer of Exota</li><li>Casting Sword</li><li>Improved Wand</li><li>Devouring Dagger</li><li>Ego Blade</li><li>Elder Bow</li><li>Improved Greatstaff</li><li>Improved Shortstaff</li><li>Improved Glowing Rings</li><li>Improved Returning Blade</li><li>Scepter of Elias</li><li>Improved Dualstaff</li><li>Improved Hand Runes</li><li>Improved Arcane Gauntlets</li><li>Keeper's Staff</li><li>Wand of Enthrallment</li><li>Improved Scepter</li><li>Improved Hallowed Axe</li></ul>",
     "quantity": 1,

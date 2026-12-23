@@ -1,6 +1,7 @@
 # Unreleased
 
 - [Breaking][Changed] Needs the Daggerheart system 2.14.1 or later.
+- [Added] Mystery Boxes have their own section on character and party sheets, and their own filter in the Compendium Browser.
 - [Changed] The import window lists a compendium's items right away instead of loading every item first.
 - [Fixed] A box is no longer lost when the party can't hold one of its items. It stays closed and says why.
 - [Fixed] The chat message and "You received" list only what really arrived.

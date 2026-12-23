@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-simple-box-gold-brown.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Legendary (Magical Weapon)</strong></p><p><strong>1 of the items below can be drawn:</strong></p><ul><li>Legendary Hallowed Axe</li><li>Siphoning Gauntlets</li><li>Floating Bladeshards</li><li>Midas Scythe</li><li>Legendary Shortstaff</li><li>Legendary Hand Runes</li><li>Thistlebow</li><li>Legendary Scepter</li><li>Bloodstaff</li><li>Legendary Glowing Rings</li><li>Sword of Light &amp; Flame</li><li>Wand of Essek</li><li>Legendary Greatstaff</li><li>Magus Revolver</li><li>Legendary Returning Blade</li><li>Legendary Dualstaff</li><li>Fusion Gloves</li><li>Legendary Arcane Gauntlets</li><li>Legendary Wand</li></ul>",
     "quantity": 1,

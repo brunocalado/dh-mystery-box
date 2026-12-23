@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-simple-box-blue.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Rare (Side Weapon)</strong></p><p><strong>1 of the items below can be drawn:</strong></p><ul><li>Advanced Whip</li><li>Advanced Small Dagger</li><li>Advanced Grappler</li><li>Buckler</li><li>Advanced Hand Crossbow</li><li>Advanced Tower Shield</li><li>Hand Sling</li><li>Powered Gauntlet</li><li>Advanced Round Shield</li><li>Advanced Shortsword</li></ul>",
     "quantity": 1,

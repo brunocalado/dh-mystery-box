@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-reinforced-steel-green.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Uncommon (Weapon)</strong></p><p><strong>1 of the items below can be drawn:</strong></p><ul><li>Improved Crossbow</li><li>Bladed Whip</li><li>Improved Shortbow</li><li>Steelforged Halberd</li><li>Improved Quarterstaff</li><li>Improved Halberd</li><li>Improved Greatsword</li><li>Improved Heavy-Frame Wheelchair</li><li>Improved Rapier</li><li>Greatbow</li><li>Improved Arcane-Frame Wheelchair</li><li>Improved Longbow</li><li>Improved Broadsword</li><li>Improved Longsword</li><li>Blunderbuss</li><li>Improved Dagger</li><li>Knuckle Blades</li><li>Gilded Falchion</li><li>Improved Light-Frame Wheelchair</li><li>Improved Cutlass</li><li>Improved Spear</li><li>Improved Battleaxe</li><li>Improved Warhammer</li><li>Finehair Bow</li><li>War Scythe</li><li>Urok Broadsword</li><li>Improved Mace</li></ul>",
     "quantity": 1,

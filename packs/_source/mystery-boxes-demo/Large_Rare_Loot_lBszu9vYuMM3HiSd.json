@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-simple-box-blue.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Rare (Loot)</strong></p><p><strong>2 of the items below are drawn:</strong></p><ul><li>Paragon’s Chain</li><li>Elusive Amulet</li><li>Hopekeeper Locket</li><li>Infinite Bag</li><li>Stride Relic</li><li>Bolster Relic</li><li>Control Relic</li><li>Attune Relic</li><li>Charm Relic</li><li>Enlighten Relic</li><li>Honing Relic</li><li>Flickerfly Pendant</li></ul>",
     "quantity": 1,

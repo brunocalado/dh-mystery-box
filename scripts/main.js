@@ -96,6 +96,9 @@ Hooks.once("init", () => {
     default: "percentage"
   });
 
+  // The key is stored on items, so it is the module id and never changes.
+  CONFIG.DH.ITEM.itemCategories[MODULE_ID] = { label: "Mystery Box", sheetGroup: "Mystery Boxes" };
+
   // --- Default Asset Paths (managed via settings menu) ---
   game.settings.register(MODULE_ID, "iconCommon", {
     scope: "world",
@@ -226,6 +229,16 @@ class TaskQueue {
 
 // Module-level queue — serializes all createItem settings writes
 const _boxInstallQueue = new TaskQueue();
+
+/**
+ * Put every new box in its category, wherever it comes from: the editor, a compendium, an export or another actor.
+ * Triggered by the Foundry `preCreateItem` hook.
+ * @param {Item} item - The item about to be created.
+ */
+Hooks.on("preCreateItem", item => {
+  if (item.type !== "loot" || !item.getFlag(MODULE_ID, "boxId") || item.system.category) return;
+  item.updateSource({ "system.category": MODULE_ID });
+});
 
 /**
  * Auto-install the config of a box that arrives with its item, in the world or on an actor:

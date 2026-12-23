@@ -3,6 +3,7 @@
   "type": "loot",
   "img": "icons/containers/chest/chest-reinforced-steel-green.webp",
   "system": {
+    "category": "dh-mystery-box",
     "attribution": {},
     "description": "<p><strong>Uncommon (Consumable)</strong></p><p><strong>2 of the items below are drawn:</strong></p><ul><li>Major Stride Potion</li><li>Major Bolster Potion</li><li>Major Control Potion</li><li>Major Attune Potion</li><li>Major Charm Potion</li><li>Major Enlighten Potion</li><li>Blood of the Yorgi</li><li>Homet’s Secret Potion</li><li>Redthorn Saliva</li><li>Channelstone</li><li>Mythic Dust</li><li>Acidpaste</li></ul>",
     "quantity": 1,
