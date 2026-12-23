@@ -509,7 +509,7 @@ export class MysteryBoxEditor extends foundry.applications.api.HandlebarsApplica
     const isCreate = !this._boxId;
     const boxId = isCreate ? foundry.utils.randomID() : this._boxId;
 
-    boxes[boxId] = {
+    const boxConfig = {
       name,
       rarity,
       openingStyle,
@@ -519,6 +519,7 @@ export class MysteryBoxEditor extends foundry.applications.api.HandlebarsApplica
       description,
       items: validItems.map((i) => ({ uuid: i.uuid, chance: i.chance }))
     };
+    boxes[boxId] = boxConfig;
 
     try {
       await game.settings.set(MODULE_ID, "boxes", boxes);
@@ -528,21 +529,10 @@ export class MysteryBoxEditor extends foundry.applications.api.HandlebarsApplica
       return;
     }
 
-    const boxConfig = {
-      name,
-      rarity,
-      openingStyle,
-      mode,
-      raffleCount,
-      raffleMaximum,
-      description,
-      items: validItems.map(i => ({ uuid: i.uuid, chance: i.chance }))
-    };
-
     if (isCreate) {
-      await MysteryBoxEditor.createWorldItem(name, boxId, rarity, boxConfig, description);
+      await MysteryBoxEditor.createWorldItem(boxId, boxConfig);
     } else {
-      await MysteryBoxEditor.#updateWorldItem(boxId, name, rarity, boxConfig, description);
+      await MysteryBoxEditor.#updateWorldItem(boxId, boxConfig);
     }
 
     // Refresh the manager window if it is currently open
@@ -560,13 +550,12 @@ export class MysteryBoxEditor extends foundry.applications.api.HandlebarsApplica
    * The item includes a macro action that triggers the Open flow.
    * Stores the boxId as a module flag so the opener can match by ID instead of name.
    * Quantity management is handled explicitly by the opener, not the system action cost.
-   * @param {string} name - The box name to use for the item.
    * @param {string} boxId - The unique box ID from settings, stored as a flag for detection.
-   * @param {string} [rarity="common"] - The rarity of the box to determine the icon.
-   * @param {object} [boxConfig=null] - Full box configuration to embed as a flag for portability.
-   * @param {string} [description=""] - HTML description for the created world item.
+   * @param {object} boxConfig - Full box configuration, embedded as a flag for portability.
    */
-  static async createWorldItem(name, boxId, rarity = "common", boxConfig = null, description = "") {
+  static async createWorldItem(boxId, boxConfig) {
+    // Boxes saved by old versions may lack the last two.
+    const { name, rarity = "common", description = "" } = boxConfig;
     const folder = await getOrCreateMysteryBoxFolder();
 
     const actionId = foundry.utils.randomID();
@@ -619,27 +608,22 @@ export class MysteryBoxEditor extends foundry.applications.api.HandlebarsApplica
   }
 
   /**
-   * Update the world consumable item when a box is edited.
+   * Update the world item when a box is edited.
    * Uses the module flag to find the correct item regardless of current name.
    * @param {string} boxId - The box ID stored as a flag on the world item.
-   * @param {string} newName - The new name to apply.
-   * @param {string} newRarity - The new rarity to apply.
-   * @param {object} boxConfig - Full box configuration to embed as a flag for portability.
-   * @param {string} [description=""] - HTML description for the world item.
+   * @param {object} boxConfig - Full box configuration, embedded as a flag for portability.
    */
-  static async #updateWorldItem(boxId, newName, newRarity, boxConfig, description = "") {
+  static async #updateWorldItem(boxId, boxConfig) {
     const worldItem = game.items.find(
       (i) => i.type === "loot" && i.getFlag(MODULE_ID, "boxId") === boxId
     );
     if (!worldItem) return;
 
-    const img = getRarityIcon(newRarity);
-
     try {
       await worldItem.update({
-        name: newName,
-        img,
-        "system.description": description,
+        name: boxConfig.name,
+        img: getRarityIcon(boxConfig.rarity),
+        "system.description": boxConfig.description,
         flags: { [MODULE_ID]: { boxId, config: boxConfig } }
       });
     } catch (err) {

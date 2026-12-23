@@ -145,7 +145,7 @@ export class MysteryBoxManager extends foundry.applications.api.HandlebarsApplic
       raffleMaximum: 1,
       ...box
     };
-    await MysteryBoxEditor.createWorldItem(box.name, boxId, box.rarity, boxConfig);
+    await MysteryBoxEditor.createWorldItem(boxId, boxConfig);
   }
 
   /**
@@ -161,7 +161,7 @@ export class MysteryBoxManager extends foundry.applications.api.HandlebarsApplic
 
     const confirmed = await foundry.applications.api.DialogV2.confirm({
       window: { title: "Delete Mystery Box" },
-      content: `<p>Delete <strong>${boxName}</strong>? This cannot be undone.</p>`,
+      content: `<p>Delete <strong>${foundry.utils.escapeHTML(boxName)}</strong>? This cannot be undone.</p>`,
       yes: { default: true }
     });
     if (!confirmed) return;

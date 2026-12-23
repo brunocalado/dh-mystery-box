@@ -224,16 +224,16 @@ class TaskQueue {
 const _boxInstallQueue = new TaskQueue();
 
 /**
- * Auto-install box config when a GM imports a Mystery Box item into World Items.
+ * Auto-install the config of a box that arrives with its item, in the world or on an actor:
+ * from a compendium, an export or another world.
  * Synchronous hook callback; the async write is serialized via TaskQueue to prevent
  * race conditions during batch imports.
  * Triggered by the Foundry `createItem` hook.
- * @param {Item} item - The newly created world item.
- * @param {object} options - Creation options.
- * @param {string} userId - The ID of the user who created the item.
+ * @param {Item} item - The newly created item.
  */
-Hooks.on("createItem", (item, options, userId) => {
-  if (!game.user.isGM) return;
+Hooks.on("createItem", item => {
+  // The setting is rewritten whole, so only one GM may do it.
+  if (!game.user.isActiveGM) return;
   const boxId = item.getFlag(MODULE_ID, "boxId");
   if (!boxId) return;
   const embeddedConfig = item.getFlag(MODULE_ID, "config");
@@ -247,34 +247,6 @@ Hooks.on("createItem", (item, options, userId) => {
     await game.settings.set(MODULE_ID, "boxes", boxes);
     ui.notifications.info(`Mystery Box "${embeddedConfig.name}" auto-installed from imported item.`);
   });
-});
-
-/**
- * Auto-install box config when a GM drags a Mystery Box item from a compendium onto an actor sheet.
- * Triggered by the Foundry `createEmbeddedDocuments` hook.
- * @param {Actor} parent - The parent document (actor) receiving the embedded items.
- * @param {Document[]} documents - The array of newly created embedded documents.
- * @param {object} options - Creation options.
- * @param {string} userId - The ID of the user who created the documents.
- */
-Hooks.on("createEmbeddedDocuments", async (parent, documents, options, userId) => {
-  if (!game.user.isGM) return;
-  if (parent.documentName !== "Actor") return;
-
-  for (const doc of documents) {
-    if (doc.documentName !== "Item") continue;
-    const boxId = doc.getFlag(MODULE_ID, "boxId");
-    if (!boxId) continue;
-    const embeddedConfig = doc.getFlag(MODULE_ID, "config");
-    if (!embeddedConfig) continue;
-
-    const boxes = foundry.utils.deepClone(game.settings.get(MODULE_ID, "boxes"));
-    if (boxes[boxId]) continue;
-
-    boxes[boxId] = embeddedConfig;
-    await game.settings.set(MODULE_ID, "boxes", boxes);
-    ui.notifications.info(`Mystery Box "${embeddedConfig.name}" auto-installed from actor item.`);
-  }
 });
 
 /**
@@ -372,7 +344,7 @@ Hooks.once("ready", () => {
       boxes[boxId] = boxConfig;
       await game.settings.set(MODULE_ID, "boxes", boxes);
 
-      await MysteryBoxEditor.createWorldItem(name, boxId, rarity, boxConfig, description);
+      await MysteryBoxEditor.createWorldItem(boxId, boxConfig);
     }
   };
 });

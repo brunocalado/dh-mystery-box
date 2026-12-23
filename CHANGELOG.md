@@ -9,6 +9,8 @@
 - [Fixed] Viewing an item in "You received" could add a stray copy to the world.
 - [Fixed] Box and item names with HTML characters show as written in the chat message.
 - [Fixed] On a party opening, every player sees the video at the same time as the player who opened the box.
+- [Fixed] Recreating a box's item from the Manager keeps its description.
+- [Fixed] With more than one GM connected, only one of them registers an imported box.
 
 # 0.3.0
 
