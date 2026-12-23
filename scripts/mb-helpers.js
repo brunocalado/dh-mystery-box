@@ -87,6 +87,15 @@ export function isMasked(item) {
 }
 
 /**
+ * Whether Unidentified hides this item from the current user. GMs always see the real item.
+ * @param {object} item - Plain item data or an Item document; only `.flags` is read.
+ * @returns {boolean}
+ */
+export function isMaskedForUser(item) {
+  return !game.user.isGM && isMasked(item);
+}
+
+/**
  * Returns the name/img that should be shown for `item`: Unidentified's mask when it hides the
  * item, the real values otherwise.
  * @param {object} item - Plain item data or an Item document; only `.name`,

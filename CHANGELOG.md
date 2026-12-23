@@ -9,6 +9,7 @@
 - [Fixed] Items from a box remember the compendium they came from, so the system's Refresh from compendium works on them.
 - [Changed] Loot and consumables from a box stack with the same item already in the inventory.
 - [Fixed] With Unidentified, a player can no longer open a masked box, which could give its items without being used up.
+- [Fixed] With Unidentified, a masked box no longer shows a player its shimmer and rarity, and stays among ordinary items until it is identified.
 - [Fixed] Viewing an item in "You received" could add a stray copy to the world.
 - [Fixed] Box and item names with HTML characters show as written in the chat message.
 - [Fixed] On a party opening, every player sees the video at the same time as the player who opened the box.

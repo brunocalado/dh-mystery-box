@@ -9,7 +9,7 @@
 import { MysteryBoxReveal } from "./mb-reveal.js";
 import { MysteryBoxConfetti } from "./mb-confetti.js";
 import { loadPool, rollRewards, deliver } from "./mb-opening.js";
-import { getDisplayIdentity, isMasked, usesNiceSheets } from "./mb-helpers.js";
+import { getDisplayIdentity, isMaskedForUser, usesNiceSheets } from "./mb-helpers.js";
 import { MODULE_ID, SOCKET_EVENT } from "./constants.js";
 
 /**
@@ -86,7 +86,7 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
       // Skip items with no remaining quantity — they should have been deleted on last use.
       if ((item.system.quantity ?? 1) <= 0) continue;
       // Unidentified lets no player use an item it hides, and listing the box would name it.
-      if (!game.user.isGM && isMasked(item)) continue;
+      if (isMaskedForUser(item)) continue;
       const boxConfig = boxes[flagBoxId];
       available.push({
         actorItemId: item.id,

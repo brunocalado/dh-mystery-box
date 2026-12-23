@@ -139,7 +139,7 @@ MysteryBox.Manager();
 
 - System: Daggerheart.
 - Dice So Nice! (optional): shows 3D dice for the box's opening rolls.
-- Unidentified (optional): items that Unidentified has masked keep their masked name and icon when they come out of a Mystery Box, in the reveal window and in the chat message. The player only sees the real item after identifying it through Unidentified. GMs always see the real item, as everywhere else in Unidentified. A player can't open a box that is itself masked.
+- Unidentified (optional): items that Unidentified has masked keep their masked name and icon when they come out of a Mystery Box, in the reveal window and in the chat message. The player only sees the real item after identifying it through Unidentified. GMs always see the real item, as everywhere else in Unidentified. A player can't open a box that is itself masked, and nothing on the character or party sheet shows that it is a box or how rare it is.
 - Nice Sheets (optional): on a character using that sheet, each box gets a ring and a tag in its rarity color, and the Open and reveal windows switch to the sheet's gold-on-dark style.
 
 ## Installation

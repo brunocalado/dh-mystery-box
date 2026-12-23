@@ -12,6 +12,7 @@ import { MysteryBoxEditor } from "./mb-editor.js";
 import { MysteryBoxSettingsApp } from "./mb-settings.js";
 import { MysteryBoxPartyActorMenu } from "./mb-party-actor-menu.js";
 import { DEFAULT_RARITY_ICONS, MODULE_ID, RARITIES, SOCKET_EVENT } from "./constants.js";
+import { isMaskedForUser } from "./mb-helpers.js";
 
 /**
  * Register module settings and preload Handlebars templates.
@@ -428,6 +429,34 @@ Hooks.on("renderDaggerheartMenu", (app, html) => {
 });
 
 /**
+ * Keep a box that Unidentified hides from this user in the plain loot section: the "Mystery Boxes"
+ * section would tell what it is. Only the sheet's render context changes, never the item.
+ * Nice Sheets builds its own sections (`context.nice.inventory`) from the system's before this hook.
+ * Triggered by the Foundry `preRenderActorSheetV2` hook.
+ * @param {ApplicationV2} app     - The actor sheet about to render.
+ * @param {object}        context - Its render context.
+ */
+Hooks.on("preRenderActorSheetV2", (app, context) => {
+  const boxes = app.document.items.filter(item => item.system.category === MODULE_ID);
+  const masked = new Set(boxes.filter(isMaskedForUser));
+  if (!masked.size) return;
+
+  const { sheetGroup } = CONFIG.DH.ITEM.itemCategories[MODULE_ID];
+  for (const inventory of [context.inventory, context.nice?.inventory]) {
+    const section = inventory?.sections?.find(({ title }) => title === sheetGroup);
+    if (!section) continue;
+
+    // The plain section comes first; the category sections after it are loot too.
+    const loot = inventory.sections.find(({ type }) => type === "loot");
+    loot.collection = [...loot.collection, ...section.collection.filter(item => masked.has(item))]
+      .sort((a, b) => a.sort - b.sort);
+    section.collection = section.collection.filter(item => !masked.has(item));
+    // Asked of the actor, not of the section: Nice Sheets keeps an empty one while its boxes are in containers.
+    if (masked.size === boxes.length) inventory.sections = inventory.sections.filter(other => other !== section);
+  }
+});
+
+/**
  * Apply shimmer + shake visual effect to Mystery Box item icons on the character sheet.
  * Triggered by the Foundry `renderCharacterSheet` hook.
  * @param {ApplicationV2} app  - The CharacterSheet application instance.
@@ -457,7 +486,7 @@ function _applyMysteryBoxIconEffects(form, actor) {
         if (!item) continue;
 
         const boxId = item.getFlag(MODULE_ID, "boxId");
-        if (!boxId) continue;
+        if (!boxId || isMaskedForUser(item)) continue;
 
         const iconImg = row.querySelector(".item-img");
         if (!iconImg) continue;
