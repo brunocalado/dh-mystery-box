@@ -6,6 +6,7 @@
 - [Changed] Loot and consumables from a box stack with the same item already in the inventory.
 - [Fixed] With Unidentified, a player can no longer open a masked box, which could give its items without being used up.
 - [Fixed] Viewing an item in "You received" could add a stray copy to the world.
+- [Fixed] Box and item names with HTML characters show as written in the chat message.
 
 # 0.3.0
 

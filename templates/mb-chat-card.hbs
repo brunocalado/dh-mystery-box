@@ -1,0 +1,16 @@
+<div class="dh-mystery-box-card">
+    <h3 class="dh-mb-card-title">{{boxName}} Opened!</h3>
+    <div class="dh-mb-card-body">
+        {{#each items as |item|}}
+        <div class="dh-mb-card-item">
+            <img src="{{item.img}}" alt="">
+            <span>{{item.name}}</span>
+        </div>
+        {{else}}
+        <p class="dh-mb-card-empty">The box was empty...</p>
+        {{/each}}
+        {{#if (and items.length sentTo)}}
+        <p class="dh-mb-card-sent"><i class="fas fa-users"></i> Items sent to <strong>{{sentTo}}</strong></p>
+        {{/if}}
+    </div>
+</div>

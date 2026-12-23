@@ -13,6 +13,22 @@ import { getDisplayIdentity, isMasked, usesNiceSheets } from "./mb-helpers.js";
 import { MODULE_ID } from "./constants.js";
 
 /**
+ * Post the chat card of an opening.
+ * @param {Actor} actor - The opener's actor, who speaks the message.
+ * @param {object} card
+ * @param {string} card.boxName - The box's name.
+ * @param {{name: string, img: string}[]} card.items - What came out, already masked for the opener.
+ * @param {string|null} card.sentTo - The party actor's name in party mode, else null.
+ */
+async function postCard(actor, { boxName, items, sentTo }) {
+  const content = await foundry.applications.handlebars.renderTemplate(
+    `modules/${MODULE_ID}/templates/mb-chat-card.hbs`, { boxName, items, sentTo });
+  // Party loot is everyone's business, whatever the setting says.
+  const mode = sentTo ? "public" : game.settings.get(MODULE_ID, "chatMessageMode");
+  await ChatMessage.create(ChatMessage.applyMode({ speaker: ChatMessage.getSpeaker({ actor }), content }, mode));
+}
+
+/**
  * Player-facing UI for selecting and opening Mystery Boxes.
  * Finds consumable items on the linked actor whose names match registered boxes.
  * Opened via `MysteryBox.Open()` or the compendium macro.
@@ -178,6 +194,7 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
   async #openBox(box, boxConfig, partyActor) {
     const { actor } = box;
     const targetActor = partyActor ?? actor;
+    const sentTo = partyActor?.name ?? null;
 
     if (!targetActor.isOwner) {
       ui.notifications.warn(`You need to own ${targetActor.name} to send loot to it.`);
@@ -207,32 +224,7 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
         foundry.audio.AudioHelper.play({ src: emptySoundPath, volume: 0.8, loop: false }, false);
       }
 
-      const titleColor = "#C9A060";
-
-      const content = `
-      <div class="chat-card" style="border: 2px solid ${titleColor}; border-radius: 8px; overflow: hidden;">
-          <header class="card-header flexrow" style="background: #191919 !important; padding: 8px; border-bottom: 2px solid ${titleColor};">
-              <h3 class="noborder" style="margin: 0; font-weight: bold; color: ${titleColor} !important; font-family: 'Cinzel', serif; text-align: center; text-transform: uppercase; letter-spacing: 1px; width: 100%;">
-                  ${boxConfig.name} Opened!
-              </h3>
-          </header>
-          <div class="card-content" style="background: #222; padding: 20px; min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;">
-              <div style="color: #b0b0b0; font-style: italic; font-size: 1.1em;">The box was empty...</div>
-          </div>
-      </div>`;
-
-      const chatData = {
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: content,
-        style: CONST.CHAT_MESSAGE_STYLES.OTHER
-      };
-
-      // Party mode is always public regardless of the chatMessageMode setting.
-      if (!partyActor && game.settings.get(MODULE_ID, "chatMessageMode") === "gm") {
-        chatData.whisper = ChatMessage.getWhisperRecipients("GM");
-      }
-      await ChatMessage.create(chatData);
-
+      await postCard(actor, { boxName: boxConfig.name, items: [], sentTo });
       this.close();
       return;
     }
@@ -262,47 +254,13 @@ export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplica
     // GM's log too, consistent with what the opener sees.
     const rows = received.map(item => ({ item, ...getDisplayIdentity(item, { revealReal: game.user.isGM }) }));
 
-    const titleColor = "#C9A060";
-    const partyFooter = partyActor
-      ? `<div style="margin-top: 8px; padding: 4px 8px; background: rgba(42, 106, 58, 0.3); border-radius: 4px; border-left: 3px solid #4caf50; color: #88cc88; font-size: 0.85em;">
-           <i class="fas fa-users"></i> Items sent to <strong>${partyActor.name}</strong>
-         </div>`
-      : "";
-
-    const content = `
-    <div class="chat-card" style="border: 2px solid ${titleColor}; border-radius: 8px; overflow: hidden;">
-        <header class="card-header flexrow" style="background: #191919 !important; padding: 8px; border-bottom: 2px solid ${titleColor};">
-            <h3 class="noborder" style="margin: 0; font-weight: bold; color: ${titleColor} !important; font-family: 'Cinzel', serif; text-align: center; text-transform: uppercase; letter-spacing: 1px; width: 100%;">
-                ${boxConfig.name} Opened!
-            </h3>
-        </header>
-        <div class="card-content" style="background: #222; padding: 20px; min-height: 80px; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 10px;">
-            ${rows.map(row => `
-            <div style="display: flex; align-items: center; gap: 10px; background: rgba(0, 0, 0, 0.3); padding: 6px; border-radius: 4px;">
-                <img src="${row.img}" style="width: 32px; height: 32px; border: 1px solid #555; border-radius: 4px; object-fit: cover; flex-shrink: 0;">
-                <div style="color: #ffffff; font-size: 1.1em; text-shadow: 1px 1px 2px #000;">${row.name}</div>
-            </div>`).join("")}
-            ${partyFooter}
-        </div>
-    </div>`;
-
-    const chatData = {
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: content,
-      style: CONST.CHAT_MESSAGE_STYLES.OTHER
-    };
-
-    if (!partyActor && game.settings.get(MODULE_ID, "chatMessageMode") === "gm") {
-      chatData.whisper = ChatMessage.getWhisperRecipients("GM");
-    }
-
-    await ChatMessage.create(chatData);
+    await postCard(actor, { boxName: boxConfig.name, items: rows, sentTo });
 
     this.close();
     new MysteryBoxReveal(rows, {
       boxName: boxConfig.name,
       rarity: boxConfig.rarity ?? "common",
-      sentTo: partyActor?.name ?? null
+      sentTo
     }).render(true);
   }
 

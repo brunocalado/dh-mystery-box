@@ -65,6 +65,9 @@
       "src": "styles/mb-reveal.css"
     },
     {
+      "src": "styles/mb-chat-card.css"
+    },
+    {
       "src": "styles/mb-settings.css"
     },
     {

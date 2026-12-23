@@ -1,0 +1,77 @@
+/*!
+ * Daggerheart: 🎁 Mystery Box
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+/* The chat card of an opening. It is dark in both interface themes, like the module's windows. */
+.dh-mystery-box-card {
+  border: 2px solid #C9A060;
+  border-radius: 8px;
+  overflow: hidden;
+
+  .dh-mb-card-title {
+    margin: 0;
+    padding: 8px;
+    background: #191919;
+    border: none;
+    border-bottom: 2px solid #C9A060;
+    color: #C9A060;
+    font-family: "Cinzel", serif;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .dh-mb-card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    min-height: 80px;
+    padding: 20px;
+    background: #222;
+  }
+
+  .dh-mb-card-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    color: #fff;
+    font-size: 1.1em;
+    text-shadow: 1px 1px 2px #000;
+
+    img {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border: 1px solid #555;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+  }
+
+  .dh-mb-card-empty {
+    margin: 0;
+    color: #b0b0b0;
+    font-size: 1.1em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  .dh-mb-card-sent {
+    margin: 8px 0 0;
+    padding: 4px 8px;
+    background: rgba(42, 106, 58, 0.3);
+    border-left: 3px solid #4caf50;
+    border-radius: 4px;
+    color: #88cc88;
+    font-size: 0.85em;
+  }
+}
