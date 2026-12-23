@@ -1,4 +1,4 @@
-# Unreleased
+# 0.4.0
 
 - [Breaking][Changed] Needs the Daggerheart system 2.14.1 or later.
 - [Added] Mystery Boxes have their own section on character and party sheets, and their own filter in the Compendium Browser.
