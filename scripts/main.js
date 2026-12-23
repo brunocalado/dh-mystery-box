@@ -1,18 +1,23 @@
+/*!
+ * Daggerheart: 🎁 Mystery Box
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
 import { MysteryBoxManager } from "./mb-manager.js";
 import { MysteryBoxOpener } from "./mb-opener.js";
 import { MysteryBoxEditor } from "./mb-editor.js";
 import { MysteryBoxSettingsApp } from "./mb-settings.js";
 import { MysteryBoxPartyActorMenu } from "./mb-party-actor-menu.js";
-import { debugLog } from "./mb-helpers.js";
-import { MODULE_ID, RARITIES, SOCKET_EVENT } from "./constants.js";
+import { DEFAULT_RARITY_ICONS, MODULE_ID, RARITIES, SOCKET_EVENT } from "./constants.js";
 
 /**
  * Register module settings and preload Handlebars templates.
  * Triggered by the Foundry `init` hook.
  */
 Hooks.once("init", () => {
-  Handlebars.registerHelper("eq", (a, b) => a === b);
-
   game.settings.register(MODULE_ID, "boxes", {
     scope: "world",
     config: false,
@@ -92,33 +97,32 @@ Hooks.once("init", () => {
   });
 
   // --- Default Asset Paths (managed via settings menu) ---
-  // Defaults use Foundry's own core icons so the module ships no bundled art.
   game.settings.register(MODULE_ID, "iconCommon", {
     scope: "world",
     config: false,
     type: String,
-    default: "icons/containers/chest/chest-simple-box-brown.webp"
+    default: DEFAULT_RARITY_ICONS.common
   });
 
   game.settings.register(MODULE_ID, "iconUncommon", {
     scope: "world",
     config: false,
     type: String,
-    default: "icons/containers/chest/chest-reinforced-steel-green.webp"
+    default: DEFAULT_RARITY_ICONS.uncommon
   });
 
   game.settings.register(MODULE_ID, "iconRare", {
     scope: "world",
     config: false,
     type: String,
-    default: "icons/containers/chest/chest-simple-box-blue.webp"
+    default: DEFAULT_RARITY_ICONS.rare
   });
 
   game.settings.register(MODULE_ID, "iconLegendary", {
     scope: "world",
     config: false,
     type: String,
-    default: "icons/containers/chest/chest-simple-box-gold-brown.webp"
+    default: DEFAULT_RARITY_ICONS.legendary
   });
 
   // No bundled opening videos ship with the module; GMs can set their own via the settings menu.
@@ -356,8 +360,6 @@ Hooks.once("ready", () => {
  * @param {HTMLElement} html - The rendered HTML element.
  */
 Hooks.on("renderDaggerheartMenu", (app, html) => {
-  const element = (html instanceof HTMLElement) ? html : html[0];
-
   const myButton = document.createElement("button");
   myButton.type = "button";
   myButton.innerHTML = `<i class="fas fa-box-open"></i> Manage Mystery Boxes`;
@@ -371,7 +373,7 @@ Hooks.on("renderDaggerheartMenu", (app, html) => {
     else ui.notifications.warn("Mystery Box module is not ready yet.");
   });
 
-  const fieldset = element.querySelector("fieldset");
+  const fieldset = html.querySelector("fieldset");
   if (fieldset) {
     const newFieldset = document.createElement("fieldset");
     const legend = document.createElement("legend");
@@ -380,25 +382,22 @@ Hooks.on("renderDaggerheartMenu", (app, html) => {
     newFieldset.appendChild(myButton);
     fieldset.after(newFieldset);
   } else {
-    element.appendChild(myButton);
+    html.appendChild(myButton);
   }
 });
 
 /**
  * Apply shimmer + shake visual effect to Mystery Box item icons on the character sheet.
- * Triggered by the Foundry `renderCharacterSheet` hook (ApplicationV2 / Foundry v13).
+ * Triggered by the Foundry `renderCharacterSheet` hook.
  * @param {ApplicationV2} app  - The CharacterSheet application instance.
- * @param {HTMLElement}   html - The rendered root HTML element (native DOM, not jQuery).
+ * @param {HTMLElement}   html - The rendered root HTML element.
  */
 Hooks.on("renderCharacterSheet", (app, html) => {
     const actor = app.document;
     if (!actor || actor.type !== "character") return;
 
-    const form = (html instanceof HTMLElement) ? html : html[0];
-    if (!form) return;
-
     // Defer until the browser has painted the frame to ensure the DOM is fully settled
-    requestAnimationFrame(() => _applyMysteryBoxIconEffects(form, actor));
+    requestAnimationFrame(() => _applyMysteryBoxIconEffects(html, actor));
 });
 
 /**
@@ -419,7 +418,7 @@ function _applyMysteryBoxIconEffects(form, actor) {
         const boxId = item.getFlag(MODULE_ID, "boxId");
         if (!boxId) continue;
 
-        const iconImg = row.querySelector("img.item-image, .item-icon img, img[src]");
+        const iconImg = row.querySelector(".item-img");
         if (!iconImg) continue;
 
         const iconContainer = iconImg.parentElement;

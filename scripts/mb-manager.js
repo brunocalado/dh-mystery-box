@@ -7,26 +7,8 @@
  */
 
 import { MysteryBoxEditor } from "./mb-editor.js";
-import { MODULE_ID } from "./constants.js";
-
-// Mirrors the settings registered in main.js — used only as a fallback if a setting is unset.
-const DEFAULT_RARITY_ICONS = {
-  common: "icons/containers/chest/chest-simple-box-brown.webp",
-  uncommon: "icons/containers/chest/chest-reinforced-steel-green.webp",
-  rare: "icons/containers/chest/chest-simple-box-blue.webp",
-  legendary: "icons/containers/chest/chest-simple-box-gold-brown.webp"
-};
-
-/**
- * Resolves the rarity icon path from settings, falling back to Foundry's core icon.
- * Allows GMs to override icons without touching module code.
- * @param {string} rarity - The rarity tier (common, uncommon, rare, legendary).
- * @returns {string} The configured or default icon path.
- */
-function getRarityIcon(rarity) {
-  const key = `icon${rarity.charAt(0).toUpperCase()}${rarity.slice(1)}`;
-  return game.settings.get(MODULE_ID, key) || DEFAULT_RARITY_ICONS[rarity];
-}
+import { findBoxItem, getRarityIcon } from "./mb-helpers.js";
+import { MODULE_ID, RARITIES } from "./constants.js";
 
 /**
  * GM-only manager for listing, creating, editing, and deleting Mystery Boxes.
@@ -73,7 +55,6 @@ export class MysteryBoxManager extends foundry.applications.api.HandlebarsApplic
    * @returns {Promise<object>} Template context with rarityGroups array.
    */
   async _prepareContext(options) {
-    const RARITY_ORDER = ["common", "uncommon", "rare", "legendary"];
     const boxes = game.settings.get(MODULE_ID, "boxes");
 
     // Build a map: rarity → array of box display objects
@@ -90,7 +71,7 @@ export class MysteryBoxManager extends foundry.applications.api.HandlebarsApplic
     }
 
     // Build ordered array, skipping empty groups
-    const rarityGroups = RARITY_ORDER
+    const rarityGroups = RARITIES
       .filter(r => grouped[r]?.length)
       .map(r => ({
         rarity: r,
@@ -131,10 +112,7 @@ export class MysteryBoxManager extends foundry.applications.api.HandlebarsApplic
     const box = boxes[boxId];
     if (!box) return;
 
-    const existingItem = game.items.find(
-      (i) => i.type === "loot" && i.getFlag(MODULE_ID, "boxId") === boxId
-    );
-    if (existingItem) {
+    if (findBoxItem(boxId)) {
       ui.notifications.warn(`Item for "${box.name}" already exists.`);
       return;
     }
@@ -170,11 +148,7 @@ export class MysteryBoxManager extends foundry.applications.api.HandlebarsApplic
       delete boxes[boxId];
       await game.settings.set(MODULE_ID, "boxes", boxes);
 
-      // Also remove matching world item by flag ID
-      const worldItem = game.items.find(
-        (i) => i.type === "loot" && i.getFlag(MODULE_ID, "boxId") === boxId
-      );
-      if (worldItem) await worldItem.delete();
+      await findBoxItem(boxId)?.delete();
     } catch (err) {
       ui.notifications.error("Failed to delete Mystery Box.");
       console.error(err);

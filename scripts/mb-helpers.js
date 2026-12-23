@@ -1,4 +1,12 @@
-import { MODULE_ID, NICE_SHEETS_ID, UNIDENTIFIED_ID } from "./constants.js";
+/*!
+ * Daggerheart: 🎁 Mystery Box
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+import { DEFAULT_RARITY_ICONS, MODULE_ID, NICE_SHEETS_ID, UNIDENTIFIED_ID } from "./constants.js";
 
 /**
  * Logs a debug message if debugLogs setting is enabled.
@@ -46,6 +54,26 @@ export function computeRaffleProbability(itemChance, items, raffleCount) {
 Handlebars.registerHelper("raffleProbability", function(itemChance, items, raffleCount) {
   return computeRaffleProbability(itemChance, items, raffleCount);
 });
+
+/**
+ * Resolves the rarity icon path from settings, falling back to Foundry's core icon.
+ * Allows GMs to override icons without touching module code.
+ * @param {string} rarity - The rarity tier (common, uncommon, rare, legendary).
+ * @returns {string} The configured or default icon path.
+ */
+export function getRarityIcon(rarity) {
+  const key = `icon${rarity.charAt(0).toUpperCase()}${rarity.slice(1)}`;
+  return game.settings.get(MODULE_ID, key) || DEFAULT_RARITY_ICONS[rarity];
+}
+
+/**
+ * The world item of a box, found by flag so a rename doesn't break the link.
+ * @param {string} boxId - The box's id in the `boxes` setting.
+ * @returns {Item|undefined}
+ */
+export function findBoxItem(boxId) {
+  return game.items.find(i => i.type === "loot" && i.getFlag(MODULE_ID, "boxId") === boxId);
+}
 
 /**
  * Whether the Unidentified module hides this item. That module refuses any change a player makes

@@ -19,7 +19,7 @@ export class MysteryBoxSettingsApp extends foundry.applications.api.HandlebarsAp
     static BASE_APPLICATION = MysteryBoxSettingsApp;
 
     static DEFAULT_OPTIONS = foundry.utils.mergeObject(super.DEFAULT_OPTIONS, {
-        id: "dh-mystery-box-settings-app",
+        id: `${MODULE_ID}-settings-app`,
         tag: "form",
         classes: ["dh-mystery-box-app", "dh-mystery-box-settings", "themed", "theme-dark"],
         window: { title: "Mystery Box: Default Assets", resizable: true },

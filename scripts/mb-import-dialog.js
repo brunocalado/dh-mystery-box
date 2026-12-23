@@ -6,9 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID } from "./constants.js";
-
-const VALID_ITEM_TYPES = new Set(["weapon", "armor", "loot", "consumable", "feature"]);
+import { BOX_ITEM_TYPES, MODULE_ID } from "./constants.js";
 
 /**
  * Dialog for bulk-importing items from compendiums into the Mystery Box Editor.
@@ -78,7 +76,7 @@ export class MysteryBoxImportDialog extends foundry.applications.api.HandlebarsA
     for (const pack of game.packs) {
       if (pack.metadata.type !== "Item") continue;
       const index = await pack.getIndex({ fields: ["type"] });
-      const hasValid = index.some(entry => VALID_ITEM_TYPES.has(entry.type));
+      const hasValid = index.some(entry => BOX_ITEM_TYPES.has(entry.type));
       if (hasValid) {
         const pkg = pack.metadata.packageName;
         let source = pkg;
@@ -106,7 +104,7 @@ export class MysteryBoxImportDialog extends foundry.applications.api.HandlebarsA
     if (!pack) return [];
     const documents = await pack.getDocuments();
     return documents
-      .filter(item => VALID_ITEM_TYPES.has(item.type))
+      .filter(item => BOX_ITEM_TYPES.has(item.type))
       .map(item => ({
         uuid: item.uuid,
         name: item.name,
@@ -124,7 +122,7 @@ export class MysteryBoxImportDialog extends foundry.applications.api.HandlebarsA
   async _loadFolderItems(folder) {
     const results = [];
     for (const item of folder.contents) {
-      if (!VALID_ITEM_TYPES.has(item.type)) continue;
+      if (!BOX_ITEM_TYPES.has(item.type)) continue;
       results.push({ uuid: item.uuid, name: item.name, img: item.img, type: item.type });
     }
     // Recursively handle sub-folders

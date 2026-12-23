@@ -8,28 +8,8 @@
 
 import { MysteryBoxImportDialog } from "./mb-import-dialog.js";
 import { MysteryBoxEditorConfig } from "./mb-editor-config.js";
-import { MODULE_ID } from "./constants.js";
-
-const VALID_ITEM_TYPES = new Set(["weapon", "armor", "loot", "consumable", "feature"]);
-
-// Mirrors the settings registered in main.js — used only as a fallback if a setting is unset.
-const DEFAULT_RARITY_ICONS = {
-  common: "icons/containers/chest/chest-simple-box-brown.webp",
-  uncommon: "icons/containers/chest/chest-reinforced-steel-green.webp",
-  rare: "icons/containers/chest/chest-simple-box-blue.webp",
-  legendary: "icons/containers/chest/chest-simple-box-gold-brown.webp"
-};
-
-/**
- * Resolves the rarity icon path from settings, falling back to Foundry's core icon.
- * Allows GMs to override icons without touching module code.
- * @param {string} rarity - The rarity tier (common, uncommon, rare, legendary).
- * @returns {string} The configured or default icon path.
- */
-function getRarityIcon(rarity) {
-  const key = `icon${rarity.charAt(0).toUpperCase()}${rarity.slice(1)}`;
-  return game.settings.get(MODULE_ID, key) || DEFAULT_RARITY_ICONS[rarity];
-}
+import { findBoxItem, getRarityIcon } from "./mb-helpers.js";
+import { BOX_ITEM_TYPES, MODULE_ID } from "./constants.js";
 
 /**
  * Finds or creates the dedicated folder for Mystery Box items.
@@ -303,7 +283,7 @@ export class MysteryBoxEditor extends foundry.applications.api.HandlebarsApplica
       return;
     }
 
-    if (!VALID_ITEM_TYPES.has(item.type)) {
+    if (!BOX_ITEM_TYPES.has(item.type)) {
       ui.notifications.warn("Only weapon, armor, loot, consumable, and feature items are allowed.");
       return;
     }
@@ -352,7 +332,7 @@ export class MysteryBoxEditor extends foundry.applications.api.HandlebarsApplica
       return;
     }
 
-    if (!VALID_ITEM_TYPES.has(item.type)) {
+    if (!BOX_ITEM_TYPES.has(item.type)) {
       ui.notifications.warn("Only weapon, armor, loot, consumable, and feature items are allowed.");
       return;
     }
@@ -609,14 +589,11 @@ export class MysteryBoxEditor extends foundry.applications.api.HandlebarsApplica
 
   /**
    * Update the world item when a box is edited.
-   * Uses the module flag to find the correct item regardless of current name.
    * @param {string} boxId - The box ID stored as a flag on the world item.
    * @param {object} boxConfig - Full box configuration, embedded as a flag for portability.
    */
   static async #updateWorldItem(boxId, boxConfig) {
-    const worldItem = game.items.find(
-      (i) => i.type === "loot" && i.getFlag(MODULE_ID, "boxId") === boxId
-    );
+    const worldItem = findBoxItem(boxId);
     if (!worldItem) return;
 
     try {

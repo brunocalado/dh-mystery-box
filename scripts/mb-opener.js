@@ -30,7 +30,7 @@ async function postCard(actor, { boxName, items, sentTo }) {
 
 /**
  * Player-facing UI for selecting and opening Mystery Boxes.
- * Finds consumable items on the linked actor whose names match registered boxes.
+ * Finds loot items on the linked actor that carry the flag of a registered box.
  * Opened via `MysteryBox.Open()` or the compendium macro.
  */
 export class MysteryBoxOpener extends foundry.applications.api.HandlebarsApplicationMixin(
