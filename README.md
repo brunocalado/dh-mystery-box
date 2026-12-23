@@ -18,7 +18,7 @@ Players like the wait before the result, and the GM no longer has to move items 
 
 1. Open the Mystery Box Manager with **Manage Mystery Boxes** in the Daggerheart Menu, or with the `MysteryBox.Manager()` macro. Create a box and give it a name, a rarity, an opening style and a mode.
 2. Drag items into the box. In **Percentage** mode you set each item's own drop chance. In **Raffle** mode you set a weight for each item and how many items the player receives.
-3. Drag the box onto a player's character sheet, or take one from the premade compendium.
+3. Drag the box onto a player's character sheet, or take one from the premade compendium. Boxes have their own **Mystery Boxes** section in the inventory of character and party sheets, and their own filter in the system's Compendium Browser.
 4. The player clicks the box on their sheet and then **Open**. The reveal plays, the items go into their inventory, and a message is posted in the chat.
 
 The Manager is the GM's control panel. There you create boxes, name them, set their rarity, choose the opening style (Confetti, Video, Sound Only or None) and the mode (Percentage or Raffle). Once configured, the box is ready to be filled with items.
@@ -109,7 +109,7 @@ A party can't hold features. A box that can give one has to be opened with the s
 ## Settings
 
 - **Chat Message Visibility** decides who sees the message when a box is opened: everyone, or only the GM as a whisper (the default).
-- **Default Assets** has four tabs: the icon for each rarity, the opening video for each rarity, the sound for each rarity plus the sound for an empty box, and the opening style and mode that new boxes start with.
+- **Default Assets**, opened with **Configure Default Assets**, has four tabs: the icon for each rarity, the opening video for each rarity, the sound for each rarity plus the sound for an empty box, and the opening style and mode that new boxes start with.
 - **Debug Logs** prints each roll to the console: the item, its chance and the result.
 
 ## Premade boxes, export and import
